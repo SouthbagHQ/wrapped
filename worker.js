@@ -313,33 +313,28 @@ export default {
         // 'nothing to wrap' page for free, the one act of mercy on the books.
         const account = await first(env.DB, 'SELECT 1 AS present FROM accounts WHERE user_id = ?', session.user.id);
         if (!account) return json({ has_account: false });
+        // Charge-on-first-login: no paywall screen. The first /api/wrapped of a session takes the
+        // fee through Banking's Billing RPC; the per-session idempotency key makes reloads free.
         const paid = await first(env.DB, 'SELECT 1 AS present FROM transactions WHERE idempotency_key = ?', viewKey(session.tokenHash));
-        if (!paid) return json({ error: 'payment_required', fee_cents: VIEW_FEE_CENTS }, 402);
-        return json(await wrappedStats(env, session.user));
-      }
-      if (url.pathname === '/api/unlock') {
-        if (request.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
-        const session = await sessionUser(request, env);
-        if (!session) return json({ error: 'sign_in_required' }, 401);
-        const account = await first(env.DB, 'SELECT 1 AS present FROM accounts WHERE user_id = ?', session.user.id);
-        if (!account) return json({ error: 'no_account' }, 404);
-        if (!env.BANKING) return json({ error: 'billing_unavailable' }, 503);
-        try {
-          const result = await env.BANKING.charge({
-            userId: session.user.id,
-            email: session.user.email,
-            name: session.user.name,
-            amount: VIEW_FEE_CENTS,
-            product: 'Southbag Wrapped',
-            description: 'Wrapped viewing fee',
-            idempotencyKey: viewKey(session.tokenHash),
-          });
-          return json({ ok: true, balance: result.balance, duplicate: result.duplicate || false });
-        } catch (error) {
-          const detail = String(error && error.message || error);
-          if (/frozen/i.test(detail)) return json({ error: 'frozen', detail }, 423);
-          return json({ error: 'charge_failed', detail }, 502);
+        if (!paid) {
+          if (!env.BANKING) return json({ error: 'billing_unavailable' }, 503);
+          try {
+            await env.BANKING.charge({
+              userId: session.user.id,
+              email: session.user.email,
+              name: session.user.name,
+              amount: VIEW_FEE_CENTS,
+              product: 'Southbag Wrapped',
+              description: 'Wrapped viewing fee',
+              idempotencyKey: viewKey(session.tokenHash),
+            });
+          } catch (error) {
+            const detail = String(error && error.message || error);
+            if (/frozen/i.test(detail)) return json({ error: 'frozen', detail }, 423);
+            return json({ error: 'charge_failed', detail }, 502);
+          }
         }
+        return json(await wrappedStats(env, session.user));
       }
       if (url.pathname === '/health') return json({ ok: true, service: 'southbag-wrapped' });
       return env.ASSETS.fetch(request);
