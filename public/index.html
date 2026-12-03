@@ -84,7 +84,7 @@
   @keyframes storyfill { from { width: 0; } to { width: 100%; } }
   .story-frame .card {
     position: absolute; inset: 0; margin: 0; border: 0; box-shadow: none; min-height: 0;
-    padding: 56px 8% 32px; display: none; flex-direction: column; justify-content: center;
+    padding: 56px 8% 32px; display: none; flex-direction: column; justify-content: safe center;
     overflow-y: auto; font-size: clamp(16px, 4.4vw, 22px);
   }
   .story-frame .card.active { display: flex; animation: storyin .25s ease-out; }
@@ -93,7 +93,8 @@
   .story-frame .card .big { font-size: 2.6em; color: inherit; line-height: 1.05; }
   .story-frame .card .kicker { color: inherit; opacity: .8; }
   .story-frame .card .stamp { color: inherit; border-color: currentColor; align-self: flex-start; }
-  .story-frame .card .notice { background: rgba(255,255,255,.92); color: #111; box-shadow: none; border: 2px solid #000; padding: 12px; }
+  .story-frame .card .notice h2 { font-size: 1.3em; margin: 0 0 6px; }
+  .story-frame .card .notice { font-size: .85em; margin-top: 14px; background: rgba(255,255,255,.92); color: #111; box-shadow: none; border: 2px solid #000; padding: 12px; }
   .story-frame .card a { color: inherit; }
   .story-frame .card .fine { color: inherit; opacity: .75; }
   .theme0 { background: var(--red); color: #fff; }
@@ -262,6 +263,7 @@ function showWrapped(d) {
       if (i === index) { void b.offsetWidth; b.classList.add('cur'); if (i === last) b.classList.add('static'); }
     });
     frame.style.setProperty('--dur', DUR + 'ms');
+    frame.querySelector('.story-hint').style.display = index === last ? 'none' : '';
     if (index < last) timer = setTimeout(() => go(1), DUR);
   };
   const go = step => { index = Math.max(0, Math.min(last, index + step)); render(); };
