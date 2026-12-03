@@ -14,6 +14,11 @@ const SCOPES = 'openid profile email';
 const sessionCookie = 'southbag_wrapped_session';
 const stateCookie = 'southbag_wrapped_oauth_state';
 const sessionDays = 30;
+// Viewing your own Wrapped is a premium paperwork product. Charged through Banking's Billing
+// entrypoint (the same RPC Scrobbler uses), once per Wrapped session, recorded in the Banking
+// ledger by Banking itself. Wrapped still never writes to BANKING_DB directly.
+const VIEW_FEE_CENTS = 500;
+const viewKey = tokenHash => `wrapped-2026-view:${tokenHash}`;
 
 // Wrapped 2026: the year the bank finally noticed you.
 const YEAR_START = Date.UTC(2026, 0, 1);
@@ -172,7 +177,7 @@ async function sessionUser(request, env) {
     return null;
   }
   const { expires_at, ...user } = row;
-  return user;
+  return { user, tokenHash: hash };
 }
 
 // ---------------------------------------------------------------------------
@@ -247,6 +252,9 @@ async function wrappedStats(env, user) {
   const below = feeTotals.filter(row => row.total < feesPaid).length;
   const percentile = feeTotals.length ? Math.round((below / feeTotals.length) * 100) : 0;
 
+  // Our own viewing fees land as 'subscription' charges with the product prefix Banking adds.
+  const viewingFees = real.filter(t => typeof t.description === 'string' && t.description.startsWith('Southbag Wrapped:'));
+
   let inventory = [];
   try { inventory = JSON.parse(account.inventory || '[]'); } catch { inventory = []; }
 
@@ -273,6 +281,8 @@ async function wrappedStats(env, user) {
     busiest_day: busiestDay && { day: busiestDay[0], total: busiestDay[1] },
     gambling_losses: sum(gambling),
     gambling_count: gambling.length,
+    viewing_fees_paid: sum(viewingFees),
+    viewing_fee_count: viewingFees.length,
     job: job && { title: job.title, salary: job.salary },
     loans_taken: loanAgg?.n || 0,
     loans_owed: loanAgg?.owed || 0,
@@ -292,14 +302,44 @@ export default {
       if (url.pathname === '/auth/callback') return await callback(request, env);
       if (url.pathname === '/auth/logout') return await logout(request, env);
       if (url.pathname === '/api/me') {
-        const user = await sessionUser(request, env);
-        return user ? json({ signed_in: true, user: { name: user.name, picture: user.picture } })
+        const session = await sessionUser(request, env);
+        return session ? json({ signed_in: true, user: { name: session.user.name, picture: session.user.picture } })
           : json({ signed_in: false }, 401);
       }
       if (url.pathname === '/api/wrapped') {
-        const user = await sessionUser(request, env);
-        if (!user) return json({ error: 'sign_in_required' }, 401);
-        return json(await wrappedStats(env, user));
+        const session = await sessionUser(request, env);
+        if (!session) return json({ error: 'sign_in_required' }, 401);
+        // Never charge (or open an account for) someone with no Banking account: they get the
+        // 'nothing to wrap' page for free, the one act of mercy on the books.
+        const account = await first(env.DB, 'SELECT 1 AS present FROM accounts WHERE user_id = ?', session.user.id);
+        if (!account) return json({ has_account: false });
+        const paid = await first(env.DB, 'SELECT 1 AS present FROM transactions WHERE idempotency_key = ?', viewKey(session.tokenHash));
+        if (!paid) return json({ error: 'payment_required', fee_cents: VIEW_FEE_CENTS }, 402);
+        return json(await wrappedStats(env, session.user));
+      }
+      if (url.pathname === '/api/unlock') {
+        if (request.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
+        const session = await sessionUser(request, env);
+        if (!session) return json({ error: 'sign_in_required' }, 401);
+        const account = await first(env.DB, 'SELECT 1 AS present FROM accounts WHERE user_id = ?', session.user.id);
+        if (!account) return json({ error: 'no_account' }, 404);
+        if (!env.BANKING) return json({ error: 'billing_unavailable' }, 503);
+        try {
+          const result = await env.BANKING.charge({
+            userId: session.user.id,
+            email: session.user.email,
+            name: session.user.name,
+            amount: VIEW_FEE_CENTS,
+            product: 'Southbag Wrapped',
+            description: 'Wrapped viewing fee',
+            idempotencyKey: viewKey(session.tokenHash),
+          });
+          return json({ ok: true, balance: result.balance, duplicate: result.duplicate || false });
+        } catch (error) {
+          const detail = String(error && error.message || error);
+          if (/frozen/i.test(detail)) return json({ error: 'frozen', detail }, 423);
+          return json({ error: 'charge_failed', detail }, 502);
+        }
       }
       if (url.pathname === '/health') return json({ ok: true, service: 'southbag-wrapped' });
       return env.ASSETS.fetch(request);
