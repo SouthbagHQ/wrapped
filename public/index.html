@@ -64,6 +64,45 @@
     padding: 4px 10px; transform: rotate(-6deg); font-weight: bold; letter-spacing: 2px;
   }
   .error { background: #ffe1e1; border: 2px solid var(--red); padding: 10px; }
+
+  /* Story mode: full-screen portrait tap-through, 9:16 */
+  body.story { background: #0b0b0b; overflow: hidden; }
+  body.story header, body.story footer { display: none; }
+  body.story main { max-width: none; margin: 0; padding: 0; }
+  .story-wrap { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: #0b0b0b; }
+  .story-frame {
+    position: relative; height: 100vh; height: 100dvh; aspect-ratio: 9 / 16; max-width: 100vw;
+    overflow: hidden; user-select: none; -webkit-tap-highlight-color: transparent;
+  }
+  .story-bars { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; gap: 4px; z-index: 5; }
+  .story-bar { flex: 1; height: 3px; background: rgba(255,255,255,.35); overflow: hidden; border-radius: 2px; }
+  .story-bar i { display: block; height: 100%; width: 0; background: #fff; }
+  .story-bar.done i { width: 100%; }
+  .story-bar.cur i { width: 100%; animation: storyfill var(--dur, 8s) linear forwards; }
+  .story-bar.cur.hold i { animation-play-state: paused; }
+  .story-bar.cur.static i { animation: none; width: 100%; }
+  @keyframes storyfill { from { width: 0; } to { width: 100%; } }
+  .story-frame .card {
+    position: absolute; inset: 0; margin: 0; border: 0; box-shadow: none; min-height: 0;
+    padding: 56px 8% 32px; display: none; flex-direction: column; justify-content: safe center;
+    overflow-y: auto; font-size: clamp(16px, 4.4vw, 22px);
+  }
+  .story-frame .card.active { display: flex; animation: storyin .25s ease-out; }
+  @keyframes storyin { from { opacity: 0; transform: scale(.98); } to { opacity: 1; transform: none; } }
+  .story-frame .card h2 { font-size: 1.7em; }
+  .story-frame .card .big { font-size: 2.6em; color: inherit; line-height: 1.05; }
+  .story-frame .card .kicker { color: inherit; opacity: .8; }
+  .story-frame .card .stamp { color: inherit; border-color: currentColor; align-self: flex-start; }
+  .story-frame .card .notice h2 { font-size: 1.3em; margin: 0 0 6px; }
+  .story-frame .card .notice { font-size: .85em; margin-top: 14px; background: rgba(255,255,255,.92); color: #111; box-shadow: none; border: 2px solid #000; padding: 12px; }
+  .story-frame .card a { color: inherit; }
+  .story-frame .card .fine { color: inherit; opacity: .75; }
+  .theme0 { background: var(--red); color: #fff; }
+  .theme1 { background: var(--paper); color: #111; }
+  .theme1 .big, .theme1 .kicker { color: var(--red); }
+  .theme2 { background: #111; color: var(--gold); }
+  .theme3 { background: var(--gold); color: #111; }
+  .story-hint { position: absolute; bottom: 8px; left: 0; right: 0; text-align: center; font-size: 11px; color: rgba(255,255,255,.6); pointer-events: none; z-index: 5; }
   footer { text-align: center; font-size: 11px; color: #555; padding: 20px; }
 </style>
 </head>
@@ -93,9 +132,6 @@ function landing(error) {
       compiled into one convenient retrospective. Spotify could never.</p>
       ${error ? `<p class="error">Sign-in failed (${esc(error)}). This incident has been logged and may incur a fee.</p>` : ''}
       <p><a class="btn" href="/auth/login">Sign in with Southbag Identity</a></p>
-      <p class="fine">A <b>$5.00 viewing fee</b> applies, charged to your Banking account after
-      you sign in. Obviously. Wrapped never moves money otherwise: it can look at your money
-      all year, but it can only take it through this fee.</p>
     </div>
     <div class="notice">
       <h2>Not a customer?</h2>
@@ -204,51 +240,53 @@ function buildCards(d) {
 
 function showWrapped(d) {
   const cards = buildCards(d);
-  let index = 0;
+  const last = cards.length - 1;
+  let index = 0, timer = null;
+  document.body.classList.add('story');
   app.innerHTML = `
-    <div class="progress" id="progress"></div>
-    ${cards.map((html, i) => `<div class="card" data-i="${i}">${html}</div>`).join('')}
-    <div class="nav">
-      <button id="prev">← Previous</button>
-      <button id="next">Next →</button>
-    </div>`;
+    <div class="story-wrap"><div class="story-frame" id="story">
+      <div class="story-bars">${cards.map(() => '<div class="story-bar"><i></i></div>').join('')}</div>
+      ${cards.map((html, i) => `<div class="card theme${i % 4}" data-i="${i}">${html}</div>`).join('')}
+      <div class="story-hint">tap right: next · tap left: back · hold to pause</div>
+    </div></div>`;
+  const frame = document.getElementById('story');
+  const bars = [...frame.querySelectorAll('.story-bar')];
+  const cardEls = [...frame.querySelectorAll('.card')];
+  const DUR = 8000;
   const render = () => {
-    document.querySelectorAll('.card').forEach(c => c.classList.toggle('active', +c.dataset.i === index));
-    document.getElementById('progress').textContent = `Card ${index + 1} of ${cards.length} · viewing is mandatory`;
-    document.getElementById('prev').disabled = index === 0;
-    document.getElementById('next').textContent = index === cards.length - 1 ? 'Again' : 'Next →';
+    clearTimeout(timer);
+    cardEls.forEach((c, i) => c.classList.toggle('active', i === index));
+    cardEls[index].scrollTop = 0;
+    bars.forEach((b, i) => {
+      b.classList.remove('done', 'cur', 'hold', 'static');
+      if (i < index) b.classList.add('done');
+      if (i === index) { void b.offsetWidth; b.classList.add('cur'); if (i === last) b.classList.add('static'); }
+    });
+    frame.style.setProperty('--dur', DUR + 'ms');
+    frame.querySelector('.story-hint').style.display = index === last ? 'none' : '';
+    if (index < last) timer = setTimeout(() => go(1), DUR);
   };
-  document.getElementById('prev').onclick = () => { if (index > 0) index--; render(); };
-  document.getElementById('next').onclick = () => { index = (index + 1) % cards.length; render(); };
+  const go = step => { index = Math.max(0, Math.min(last, index + step)); render(); };
+  let holdAt = 0, remaining = DUR, started = 0;
+  frame.addEventListener('pointerdown', e => {
+    if (e.target.closest('a,button,canvas')) return;
+    holdAt = Date.now(); clearTimeout(timer);
+    bars[index].classList.add('hold');
+  });
+  frame.addEventListener('pointerup', e => {
+    if (e.target.closest('a,button,canvas')) return;
+    const held = Date.now() - holdAt;
+    bars[index].classList.remove('hold');
+    if (held > 350) { if (index < last) timer = setTimeout(() => go(1), 3000); return; }
+    const r = frame.getBoundingClientRect();
+    go(e.clientX - r.left < r.width * 0.3 ? -1 : 1);
+  });
+  frame.addEventListener('pointercancel', () => { bars[index].classList.remove('hold'); });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === ' ') go(1);
+    if (e.key === 'ArrowLeft') go(-1);
+  });
   render();
-}
-
-function paywall(feeCents, name) {
-  app.innerHTML = `
-    <div class="notice">
-      <h2>Your Wrapped is ready, ${esc(name)}.</h2>
-      <p>Every figure has been compiled and is waiting behind this notice.</p>
-      <div class="big">${money(feeCents)}</div>
-      <p>viewing fee. Charged to your Southbag Banking account the moment you click the
-      button below. The fee is necessary. The fee is final.</p>
-      <p><button id="pay">Pay ${money(feeCents)} and face the numbers</button></p>
-      <p class="fine">Further viewings while you stay signed in are free &mdash; a pricing error
-      we intend to correct. Declining costs nothing yet. <a href="/auth/logout">Sign out</a></p>
-      <p class="error" id="pay-error" style="display:none"></p>
-    </div>`;
-  const button = document.getElementById('pay');
-  button.onclick = async () => {
-    button.disabled = true;
-    button.textContent = 'Charging your account\u2026';
-    const r = await fetch('/api/unlock', { method: 'POST' }).then(res => res.json().catch(() => ({}))).catch(() => null);
-    if (r?.ok) { loadWrapped(); return; }
-    button.disabled = false;
-    button.textContent = `Pay ${money(feeCents)} and face the numbers`;
-    const err = document.getElementById('pay-error');
-    err.style.display = 'block';
-    if (r?.error === 'frozen') err.textContent = 'Your account is frozen. Kevin initialled the form. No Wrapped for you.';
-    else err.textContent = `The bank declined to take your money (${r?.error || 'unknown error'}). This has never happened before and has been reported.`;
-  };
 }
 
 function drawShareCard(d) {
@@ -319,7 +357,7 @@ function drawShareCard(d) {
   x.fillStyle = GOLD; x.font = `bold 62px ${S}`;
   x.fillText('wrapped.southbag.cc', W / 2, H - 155);
   x.fillStyle = '#fff'; x.font = `30px ${S}`;
-  x.fillText('Get your own audit. A $5.00 viewing fee applies.', W / 2, H - 95);
+  x.fillText('Get your own audit.', W / 2, H - 95);
   x.fillText('Refunds remain impossible.', W / 2, H - 55);
 }
 
@@ -341,7 +379,8 @@ function shareSection(d) {
     apply instead of ours. Carrier pigeon support was discontinued in 2024.</p>
     <p class="fine">Sharing is voluntary, like everything else here that is not mandatory.
     The figures on the card are final. Southbag is not responsible for friendships ended by this image.</p>`;
-  app.appendChild(section);
+  const last = [...document.querySelectorAll('.card')].pop();
+  (last || app).appendChild(section);
   drawShareCard(d);
   const shareUrl = 'https://wrapped.southbag.cc';
   const shareText = `I gave Southbag ${money(d.fees_paid)} in fees in 2026 and all I got was this audited card. Get your own audit:`;
@@ -365,7 +404,14 @@ function shareSection(d) {
   if (navigator.share) {
     const more = document.createElement('button');
     more.className = 'sbtn'; more.textContent = 'More\u2026';
-    more.onclick = () => navigator.share({ title: 'Southbag Wrapped 2026', text: shareText, url: shareUrl }).catch(() => {});
+    more.onclick = () => {
+      const data = { title: 'Southbag Wrapped 2026', text: shareText, url: shareUrl };
+      document.getElementById('share-canvas').toBlob(blob => {
+        const file = blob && new File([blob], 'southbag-wrapped-2026.png', { type: 'image/png' });
+        if (file && navigator.canShare && navigator.canShare({ files: [file] })) data.files = [file];
+        navigator.share(data).catch(() => {});
+      }, 'image/png');
+    };
     row.appendChild(more);
   }
   document.getElementById('download-card').onclick = () => {
@@ -392,11 +438,9 @@ async function loadWrapped() {
   app.innerHTML = '<div class="notice"><h2>Compiling your year&hellip;</h2><p>Please hold. Holding is also charged.</p></div>';
   const res = await fetch('/api/wrapped').catch(() => null);
   if (!res) return landing('summary_unavailable');
-  if (res.status === 402) {
-    const body = await res.json().catch(() => ({}));
-    const me = await fetch('/api/me').then(r => r.ok ? r.json() : null).catch(() => null);
-    return paywall(body.fee_cents || 500, me?.user?.name || 'Valued Customer');
-  }
+  if (res.status === 423) return landing('account_frozen');
+  if (res.status === 401) return landing();
+  if (!res.ok) return landing('billing_failed');
   const d = await res.json().catch(() => null);
   if (!d) return landing('summary_unavailable');
   if (!d.has_account) {
