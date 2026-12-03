@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Southbag Wrapped 2026</title>
+<meta property="og:title" content="Southbag Wrapped 2026">
+<meta property="og:description" content="Your year in fees, itemised. Sign in, face the numbers, share the damage. Kevin is watching.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://wrapped.southbag.cc/">
+<meta property="og:image" content="https://wrapped.southbag.cc/og.png">
+<meta name="twitter:card" content="summary_large_image">
 <style>
   :root { --red: #b3001b; --gold: #c9a227; --paper: #f4f1e6; }
   * { box-sizing: border-box; }
@@ -18,10 +24,6 @@
   }
   header h1 { margin: 0; font-size: 22px; letter-spacing: 1px; }
   header small { font-style: italic; }
-  .banner {
-    background: #000; color: var(--gold); text-align: center;
-    padding: 4px; font-size: 13px; letter-spacing: 2px;
-  }
   main { max-width: 640px; margin: 24px auto; padding: 0 16px 60px; }
   .notice {
     border: 2px solid #000; background: #fff; padding: 18px; margin-bottom: 16px;
@@ -45,6 +47,15 @@
   .big { font-size: 44px; font-weight: bold; color: var(--red); margin: 8px 0; }
   .card ul { padding-left: 20px; }
   .card li { margin-bottom: 6px; }
+  #share-canvas { width: 100%; border: 3px solid #000; box-shadow: 6px 6px 0 var(--red); background: var(--paper); display: block; }
+  .share-label { margin: 14px 0 6px; font-weight: bold; }
+  .share-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .sbtn {
+    font-family: inherit; font-size: 14px; background: #fff; color: #111;
+    border: 2px solid #000; padding: 6px 10px; text-decoration: none; cursor: pointer;
+    box-shadow: 3px 3px 0 #000;
+  }
+  .sbtn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #000; }
   .nav { display: flex; justify-content: space-between; margin-top: 8px; }
   .nav button { font-size: 14px; padding: 6px 14px; }
   .progress { text-align: center; font-size: 12px; color: #666; margin-bottom: 6px; }
@@ -53,9 +64,6 @@
     padding: 4px 10px; transform: rotate(-6deg); font-weight: bold; letter-spacing: 2px;
   }
   .error { background: #ffe1e1; border: 2px solid var(--red); padding: 10px; }
-  .marquee { overflow: hidden; white-space: nowrap; background: #fff; border-top: 2px solid #000; border-bottom: 2px solid #000; }
-  .marquee span { display: inline-block; padding: 4px 0; animation: scroll 18s linear infinite; font-size: 13px; }
-  @keyframes scroll { from { transform: translateX(100%); } to { transform: translateX(-100%); } }
   footer { text-align: center; font-size: 11px; color: #555; padding: 20px; }
 </style>
 </head>
@@ -64,11 +72,6 @@
   <h1>SOUTHBAG WRAPPED 2026</h1>
   <small>An official review of your financial cooperation</small>
 </header>
-<div class="banner">KEVIN IS WATCHING &nbsp;·&nbsp; KEVIN IS WATCHING &nbsp;·&nbsp; KEVIN IS WATCHING</div>
-<div class="marquee"><span>
-  Your 2026 has been audited and found adequate &nbsp;···&nbsp; all figures are final &nbsp;···&nbsp; refunds are not a real thing &nbsp;···&nbsp; thank you for banking with Southbag, whether you meant to or not &nbsp;···&nbsp;
-</span></div>
-
 <main id="app">Loading your financial misconduct&hellip;</main>
 
 <footer>
@@ -90,8 +93,9 @@ function landing(error) {
       compiled into one convenient retrospective. Spotify could never.</p>
       ${error ? `<p class="error">Sign-in failed (${esc(error)}). This incident has been logged and may incur a fee.</p>` : ''}
       <p><a class="btn" href="/auth/login">Sign in with Southbag Identity</a></p>
-      <p class="fine">By signing in you consent to being summarised. Wrapped is read-only:
-      we can look at your money all year, but we can only take it through Banking.</p>
+      <p class="fine">A <b>$5.00 viewing fee</b> applies, charged to your Banking account after
+      you sign in. Obviously. Wrapped never moves money otherwise: it can look at your money
+      all year, but it can only take it through this fee.</p>
     </div>
     <div class="notice">
       <h2>Not a customer?</h2>
@@ -129,7 +133,7 @@ function buildCards(d) {
     <h2>Your balance is</h2>
     <div class="big">${money(d.balance)}</div>
     <p>${d.balance >= 0 ? 'For now. The meter is running.' : 'You owe us. We both know how this ends.'}</p>
-    <p class="fine">Checking this balance cost you $0.07 at the time. Reading it here is free. You are welcome.</p>
+    <p class="fine">Checking this balance cost you $0.07 at the time. Reading it here is covered by your viewing fee. You are welcome.</p>
     ${d.status === 'frozen' ? `<p class="error"><b>Your account is frozen.</b> Kevin initialled the form.</p>` : ''}`);
 
   if (d.first_activity) add(`
@@ -180,6 +184,7 @@ function buildCards(d) {
   if (d.lottery_tickets > 0) extras.push(`You bought ${d.lottery_tickets} lottery ticket(s). The jackpot remains theoretical.`);
   if (d.heists > 0) extras.push(`You were involved in ${d.heists} heist(s). This card is not admissible in court.`);
   if (d.strikes > 0) extras.push(`You collected <b>${d.strikes} strike(s)</b>. Kevin knows what you did.`);
+  if (d.viewing_fee_count > 0) extras.push(`You paid <b>${money(d.viewing_fees_paid)}</b> in Wrapped viewing fees. This retrospective cost money to read.`);
   if (d.inventory_count > 0) extras.push(`You own ${d.inventory_count} item(s) from our shop. Cherish them. Resale is not supported.`);
   if (extras.length) add(`
     <div class="kicker">Also on your record</div>
@@ -218,15 +223,195 @@ function showWrapped(d) {
   render();
 }
 
+function paywall(feeCents, name) {
+  app.innerHTML = `
+    <div class="notice">
+      <h2>Your Wrapped is ready, ${esc(name)}.</h2>
+      <p>Every figure has been compiled and is waiting behind this notice.</p>
+      <div class="big">${money(feeCents)}</div>
+      <p>viewing fee. Charged to your Southbag Banking account the moment you click the
+      button below. The fee is necessary. The fee is final.</p>
+      <p><button id="pay">Pay ${money(feeCents)} and face the numbers</button></p>
+      <p class="fine">Further viewings while you stay signed in are free &mdash; a pricing error
+      we intend to correct. Declining costs nothing yet. <a href="/auth/logout">Sign out</a></p>
+      <p class="error" id="pay-error" style="display:none"></p>
+    </div>`;
+  const button = document.getElementById('pay');
+  button.onclick = async () => {
+    button.disabled = true;
+    button.textContent = 'Charging your account\u2026';
+    const r = await fetch('/api/unlock', { method: 'POST' }).then(res => res.json().catch(() => ({}))).catch(() => null);
+    if (r?.ok) { loadWrapped(); return; }
+    button.disabled = false;
+    button.textContent = `Pay ${money(feeCents)} and face the numbers`;
+    const err = document.getElementById('pay-error');
+    err.style.display = 'block';
+    if (r?.error === 'frozen') err.textContent = 'Your account is frozen. Kevin initialled the form. No Wrapped for you.';
+    else err.textContent = `The bank declined to take your money (${r?.error || 'unknown error'}). This has never happened before and has been reported.`;
+  };
+}
+
+function drawShareCard(d) {
+  const W = 1080, H = 1920;
+  const cv = document.getElementById('share-canvas');
+  cv.width = W; cv.height = H;
+  const x = cv.getContext('2d');
+  const RED = '#b3001b', GOLD = '#c9a227', PAPER = '#f4f1e6', INK = '#111';
+  const S = '"Times New Roman", Times, serif';
+  const fit = (text, maxWidth, size, weight) => {
+    do { x.font = `${weight} ${size}px ${S}`; size -= 4; } while (x.measureText(text).width > maxWidth && size > 24);
+    return x.font;
+  };
+  x.fillStyle = PAPER; x.fillRect(0, 0, W, H);
+  x.strokeStyle = INK; x.lineWidth = 10; x.strokeRect(22, 22, W - 44, H - 44);
+  x.fillStyle = RED; x.fillRect(22, 22, W - 44, 210);
+  x.fillStyle = INK; x.fillRect(22, 232, W - 44, 62);
+  x.textAlign = 'center';
+  x.fillStyle = '#fff'; x.font = `bold 72px ${S}`;
+  x.fillText('SOUTHBAG WRAPPED 2026', W / 2, 160);
+  x.fillStyle = GOLD; x.font = `bold 34px ${S}`;
+  x.fillText('KEVIN IS WATCHING', W / 2, 275);
+
+  const name = (d.holder.name || 'Valued Customer').slice(0, 40);
+  x.fillStyle = INK;
+  fit(`${name}, we reviewed your year.`, W - 160, 58, 'bold');
+  x.fillText(`${name}, we reviewed your year.`, W / 2, 440);
+
+  x.fillStyle = RED; x.font = `bold 34px ${S}`;
+  x.fillText('Y O U   P A I D   U S', W / 2, 590);
+
+  x.fillStyle = RED;
+  fit(money(d.fees_paid), W - 140, 230, 'bold');
+  x.fillText(money(d.fees_paid), W / 2, 810);
+
+  x.fillStyle = INK; x.font = `40px ${S}`;
+  x.fillText(`in fees alone. ${d.fee_count} individual fees.`, W / 2, 920);
+  x.fillText('Each one necessary. Each one final.', W / 2, 980);
+
+  x.font = `italic 36px ${S}`;
+  x.fillText(`That is more in fees than ${d.fees_percentile}% of fee-paying customers.`, W / 2, 1060);
+
+  x.strokeStyle = INK; x.lineWidth = 3;
+  x.beginPath(); x.moveTo(140, 1140); x.lineTo(W - 140, 1140); x.stroke();
+
+  x.font = `36px ${S}`; x.fillStyle = INK;
+  let y = 1230;
+  x.fillText(`Balance: ${money(d.balance)} (for now)`, W / 2, y); y += 66;
+  x.fillText(`Spent outside fees: ${money(d.money_spent)}`, W / 2, y); y += 66;
+  if (d.busiest_day) { x.fillText(`Biggest day: ${day(new Date(d.busiest_day.day + 'T00:00:00Z').getTime())}, ${money(d.busiest_day.total)} gone`, W / 2, y); y += 66; }
+  if (d.top_fees.length) {
+    fit(`Favourite fee: ${d.top_fees[0].description} (${money(d.top_fees[0].total)})`, W - 160, 36, 'normal');
+    x.fillText(`Favourite fee: ${d.top_fees[0].description} (${money(d.top_fees[0].total)})`, W / 2, y); y += 66;
+  }
+  if (d.viewing_fee_count > 0) {
+    x.font = `italic 32px ${S}`;
+    x.fillText(`Paid ${money(d.viewing_fees_paid)} in viewing fees just to read this.`, W / 2, y);
+  }
+
+  x.save();
+  x.translate(W - 290, 500); x.rotate(-0.14);
+  x.strokeStyle = RED; x.lineWidth = 6; x.strokeRect(-120, -50, 240, 100);
+  x.fillStyle = RED; x.font = `bold 48px ${S}`;
+  x.fillText('AUDITED', 0, 17);
+  x.restore();
+
+  x.fillStyle = INK; x.fillRect(22, H - 250, W - 44, 228);
+  x.fillStyle = GOLD; x.font = `bold 62px ${S}`;
+  x.fillText('wrapped.southbag.cc', W / 2, H - 155);
+  x.fillStyle = '#fff'; x.font = `30px ${S}`;
+  x.fillText('Get your own audit. A $5.00 viewing fee applies.', W / 2, H - 95);
+  x.fillText('Refunds remain impossible.', W / 2, H - 55);
+}
+
+function shareSection(d) {
+  const section = document.createElement('div');
+  section.className = 'notice';
+  section.innerHTML = `
+    <h2>Share the damage</h2>
+    <p>Your audit, formatted for public consumption. Post it wherever you post things.
+    The link is on the card, so your friends can be audited too.</p>
+    <canvas id="share-canvas"></canvas>
+    <p style="margin-top:14px">
+      <button id="download-card">Download card (PNG)</button>
+      <button id="copy-link">Copy link</button>
+    </p>
+    <p class="share-label">Broadcast your cooperation:</p>
+    <div class="share-row" id="share-row"></div>
+    <p class="fine">Each button opens the respective platform in a new tab, where their fees
+    apply instead of ours. Carrier pigeon support was discontinued in 2024.</p>
+    <p class="fine">Sharing is voluntary, like everything else here that is not mandatory.
+    The figures on the card are final. Southbag is not responsible for friendships ended by this image.</p>`;
+  app.appendChild(section);
+  drawShareCard(d);
+  const shareUrl = 'https://wrapped.southbag.cc';
+  const shareText = `I gave Southbag ${money(d.fees_paid)} in fees in 2026 and all I got was this audited card. Get your own audit:`;
+  const enc = encodeURIComponent;
+  const targets = [
+    ['X', `https://twitter.com/intent/tweet?text=${enc(shareText)}&url=${enc(shareUrl)}`],
+    ['Facebook', `https://www.facebook.com/sharer/sharer.php?u=${enc(shareUrl)}`],
+    ['Reddit', `https://www.reddit.com/submit?url=${enc(shareUrl)}&title=${enc(shareText)}`],
+    ['WhatsApp', `https://wa.me/?text=${enc(shareText + ' ' + shareUrl)}`],
+    ['Telegram', `https://t.me/share/url?url=${enc(shareUrl)}&text=${enc(shareText)}`],
+    ['LinkedIn', `https://www.linkedin.com/sharing/share-offsite/?url=${enc(shareUrl)}`],
+    ['Email', `mailto:?subject=${enc('Southbag Wrapped 2026')}&body=${enc(shareText + ' ' + shareUrl)}`],
+  ];
+  const row = section.querySelector('#share-row');
+  for (const [label, href] of targets) {
+    const a = document.createElement('a');
+    a.className = 'sbtn'; a.href = href; a.target = '_blank'; a.rel = 'noopener';
+    a.textContent = label;
+    row.appendChild(a);
+  }
+  if (navigator.share) {
+    const more = document.createElement('button');
+    more.className = 'sbtn'; more.textContent = 'More\u2026';
+    more.onclick = () => navigator.share({ title: 'Southbag Wrapped 2026', text: shareText, url: shareUrl }).catch(() => {});
+    row.appendChild(more);
+  }
+  document.getElementById('download-card').onclick = () => {
+    document.getElementById('share-canvas').toBlob(blob => {
+      if (!blob) return;
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'southbag-wrapped-2026.png';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    }, 'image/png');
+  };
+  document.getElementById('copy-link').onclick = async event => {
+    try {
+      await navigator.clipboard.writeText('https://wrapped.southbag.cc');
+      event.target.textContent = 'Copied. It is out of our hands now.';
+    } catch {
+      event.target.textContent = 'wrapped.southbag.cc';
+    }
+  };
+}
+
+async function loadWrapped() {
+  app.innerHTML = '<div class="notice"><h2>Compiling your year&hellip;</h2><p>Please hold. Holding is also charged.</p></div>';
+  const res = await fetch('/api/wrapped').catch(() => null);
+  if (!res) return landing('summary_unavailable');
+  if (res.status === 402) {
+    const body = await res.json().catch(() => ({}));
+    const me = await fetch('/api/me').then(r => r.ok ? r.json() : null).catch(() => null);
+    return paywall(body.fee_cents || 500, me?.user?.name || 'Valued Customer');
+  }
+  const d = await res.json().catch(() => null);
+  if (!d) return landing('summary_unavailable');
+  if (!d.has_account) {
+    const me = await fetch('/api/me').then(r => r.ok ? r.json() : null).catch(() => null);
+    return noAccount(me?.user?.name || 'Valued Customer');
+  }
+  showWrapped(d);
+  shareSection(d);
+}
+
 (async () => {
   const error = new URLSearchParams(location.search).get('login_error');
   const me = await fetch('/api/me').then(r => r.ok ? r.json() : null).catch(() => null);
   if (!me?.signed_in) return landing(error);
-  app.innerHTML = '<div class="notice"><h2>Compiling your year&hellip;</h2><p>Please hold. Holding is also charged.</p></div>';
-  const d = await fetch('/api/wrapped').then(r => r.ok ? r.json() : null).catch(() => null);
-  if (!d) return landing('summary_unavailable');
-  if (!d.has_account) return noAccount(me.user?.name || 'Valued Customer');
-  showWrapped(d);
+  loadWrapped();
 })();
 </script>
 </body>
