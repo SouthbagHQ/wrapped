@@ -1,0 +1,27 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "southbag-wrapped",
+  "account_id": "1044a3131c99356eba069325d3be3788",
+  "main": "worker.js",
+  "compatibility_date": "2026-08-15",
+  "workers_dev": true,
+  "routes": [{ "pattern": "wrapped.southbag.cc", "custom_domain": true }],
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*", "/auth/*"]
+  },
+  // Wrapped lives inside the Banking database, the way Slack did before it: the account is at
+  // the D1 database limit, so Wrapped's sign-in state is four additive wrapped_* tables here
+  // (migrations/, applied once by hand). Everything else is read-only SELECTs against the
+  // Banking tables to build year-in-review stats. Wrapped never moves money and never writes
+  // to Banking's own tables.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "southbag-online-banking",
+      "database_id": "43a4e76a-b997-403a-ad4e-6bbabc008469"
+    }
+  ],
+  "observability": { "enabled": true }
+}

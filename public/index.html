@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Southbag Wrapped 2026</title>
+<style>
+  :root { --red: #b3001b; --gold: #c9a227; --paper: #f4f1e6; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--paper); color: #111;
+    font-family: "Times New Roman", Times, serif;
+  }
+  header {
+    background: var(--red); color: #fff; padding: 10px 16px;
+    border-bottom: 4px double #000;
+    display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap;
+  }
+  header h1 { margin: 0; font-size: 22px; letter-spacing: 1px; }
+  header small { font-style: italic; }
+  .banner {
+    background: #000; color: var(--gold); text-align: center;
+    padding: 4px; font-size: 13px; letter-spacing: 2px;
+  }
+  main { max-width: 640px; margin: 24px auto; padding: 0 16px 60px; }
+  .notice {
+    border: 2px solid #000; background: #fff; padding: 18px; margin-bottom: 16px;
+    box-shadow: 6px 6px 0 #000;
+  }
+  .notice h2 { margin-top: 0; text-decoration: underline; }
+  .fine { font-size: 11px; color: #444; }
+  button, .btn {
+    font-family: inherit; font-size: 18px; background: var(--red); color: #fff;
+    border: 3px outset #eee; padding: 10px 22px; cursor: pointer; text-decoration: none;
+    display: inline-block;
+  }
+  button:active, .btn:active { border-style: inset; }
+  .card {
+    display: none; border: 3px solid #000; background: #fff; padding: 28px 22px;
+    min-height: 320px; box-shadow: 8px 8px 0 var(--red); margin-bottom: 14px;
+  }
+  .card.active { display: block; }
+  .card .kicker { font-size: 12px; letter-spacing: 3px; color: var(--red); text-transform: uppercase; }
+  .card h2 { font-size: 26px; margin: 6px 0 14px; }
+  .big { font-size: 44px; font-weight: bold; color: var(--red); margin: 8px 0; }
+  .card ul { padding-left: 20px; }
+  .card li { margin-bottom: 6px; }
+  .nav { display: flex; justify-content: space-between; margin-top: 8px; }
+  .nav button { font-size: 14px; padding: 6px 14px; }
+  .progress { text-align: center; font-size: 12px; color: #666; margin-bottom: 6px; }
+  .stamp {
+    display: inline-block; border: 3px solid var(--red); color: var(--red);
+    padding: 4px 10px; transform: rotate(-6deg); font-weight: bold; letter-spacing: 2px;
+  }
+  .error { background: #ffe1e1; border: 2px solid var(--red); padding: 10px; }
+  .marquee { overflow: hidden; white-space: nowrap; background: #fff; border-top: 2px solid #000; border-bottom: 2px solid #000; }
+  .marquee span { display: inline-block; padding: 4px 0; animation: scroll 18s linear infinite; font-size: 13px; }
+  @keyframes scroll { from { transform: translateX(100%); } to { transform: translateX(-100%); } }
+  footer { text-align: center; font-size: 11px; color: #555; padding: 20px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>SOUTHBAG WRAPPED 2026</h1>
+  <small>An official review of your financial cooperation</small>
+</header>
+<div class="banner">KEVIN IS WATCHING &nbsp;·&nbsp; KEVIN IS WATCHING &nbsp;·&nbsp; KEVIN IS WATCHING</div>
+<div class="marquee"><span>
+  Your 2026 has been audited and found adequate &nbsp;···&nbsp; all figures are final &nbsp;···&nbsp; refunds are not a real thing &nbsp;···&nbsp; thank you for banking with Southbag, whether you meant to or not &nbsp;···&nbsp;
+</span></div>
+
+<main id="app">Loading your financial misconduct&hellip;</main>
+
+<footer>
+  Southbag Wrapped is a summary, not an apology. Figures are computed from the official ledger
+  and are therefore correct by definition. © 2026 Southbag Holdings. Kevin is watching.
+</footer>
+
+<script>
+const app = document.getElementById('app');
+const money = cents => (cents < 0 ? '-$' : '$') + (Math.abs(cents) / 100).toLocaleString('en-AU', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const day = ms => new Date(ms).toLocaleDateString('en-AU', { year: 'numeric', month: 'long', day: 'numeric' });
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function landing(error) {
+  app.innerHTML = `
+    <div class="notice">
+      <h2>Your 2026, itemised.</h2>
+      <p>Every fee, every fine, every "service" you were charged for this year, lovingly
+      compiled into one convenient retrospective. Spotify could never.</p>
+      ${error ? `<p class="error">Sign-in failed (${esc(error)}). This incident has been logged and may incur a fee.</p>` : ''}
+      <p><a class="btn" href="/auth/login">Sign in with Southbag Identity</a></p>
+      <p class="fine">By signing in you consent to being summarised. Wrapped is read-only:
+      we can look at your money all year, but we can only take it through Banking.</p>
+    </div>
+    <div class="notice">
+      <h2>Not a customer?</h2>
+      <p>Open an account at <a href="https://banking.southbag.cc">Southbag Online Banking</a>
+      and next year this page will have so much more to say about you.</p>
+    </div>`;
+}
+
+function noAccount(name) {
+  app.innerHTML = `
+    <div class="notice">
+      <h2>Nothing to wrap, ${esc(name)}.</h2>
+      <p>Our records show you do not hold a Southbag Banking account. A year without fees.
+      We are as surprised as you are. This oversight can be corrected at
+      <a href="https://banking.southbag.cc">banking.southbag.cc</a>.</p>
+      <p class="fine">Accounts opened in other Southbag properties do not count. Obviously.</p>
+      <p><a class="btn" href="/auth/logout">Sign out</a></p>
+    </div>`;
+}
+
+function buildCards(d) {
+  const cards = [];
+  const add = html => cards.push(html);
+
+  add(`
+    <div class="kicker">Southbag Wrapped · 2026</div>
+    <h2>${esc(d.holder.name)},</h2>
+    <p>we have reviewed your year. It took minutes. You are account
+    <b>${esc(d.holder.account_number || 'UNNUMBERED')}</b>${d.holder.tier ? `, tier <b>${esc(d.holder.tier)}</b>` : ''}.</p>
+    <p>Here is what you gave us.</p>
+    <span class="stamp">AUDITED</span>`);
+
+  add(`
+    <div class="kicker">Current standing</div>
+    <h2>Your balance is</h2>
+    <div class="big">${money(d.balance)}</div>
+    <p>${d.balance >= 0 ? 'For now. The meter is running.' : 'You owe us. We both know how this ends.'}</p>
+    <p class="fine">Checking this balance cost you $0.07 at the time. Reading it here is free. You are welcome.</p>
+    ${d.status === 'frozen' ? `<p class="error"><b>Your account is frozen.</b> Kevin initialled the form.</p>` : ''}`);
+
+  if (d.first_activity) add(`
+    <div class="kicker">Loyalty</div>
+    <h2>Your first recorded transaction of 2026 was on</h2>
+    <div class="big" style="font-size:32px">${day(d.first_activity)}</div>
+    <p>Across ${d.transactions} ledger entries this year, you never once stopped us.</p>`);
+
+  add(`
+    <div class="kicker">The headline number</div>
+    <h2>You paid us</h2>
+    <div class="big">${money(d.fees_paid)}</div>
+    <p>in fees alone. ${d.fee_count} individual fees. Each one necessary. Each one final.</p>
+    <p class="fine">That is more in fees than ${d.fees_percentile}% of fee-paying customers.
+    ${d.fees_percentile >= 50 ? 'Kevin has been informed and is pleased.' : 'There is still time to catch up.'}</p>`);
+
+  if (d.top_fees.length) add(`
+    <div class="kicker">Your greatest hits</div>
+    <h2>Top fees of 2026</h2>
+    <ul>
+      ${d.top_fees.map(f => `<li><b>${esc(f.description)}</b>, ${f.count}×, ${money(f.total)}</li>`).join('')}
+    </ul>
+    <p class="fine">A diverse portfolio of unavoidable charges.</p>`);
+
+  if (d.money_spent > 0) add(`
+    <div class="kicker">Spending</div>
+    <h2>Outside of fees, you spent</h2>
+    <div class="big">${money(d.money_spent)}</div>
+    <p>on transfers, purchases and other decisions you made yourself. We are not responsible for those ones.</p>
+    ${d.biggest_charge ? `<p>Biggest single outgoing: <b>${esc(d.biggest_charge.description)}</b> (${money(d.biggest_charge.amount)}, ${day(d.biggest_charge.at)}).</p>` : ''}`);
+
+  if (d.gambling_count > 0) add(`
+    <div class="kicker">The casino</div>
+    <h2>You lost</h2>
+    <div class="big">${money(d.gambling_losses)}</div>
+    <p>across ${d.gambling_count} visits to our gaming floor. The house thanks you. The house is us.</p>`);
+
+  if (d.busiest_day) add(`
+    <div class="kicker">Your biggest day</div>
+    <h2>On ${day(new Date(d.busiest_day.day + 'T00:00:00Z').getTime())}</h2>
+    <div class="big">${money(d.busiest_day.total)}</div>
+    <p>left your account in a single day. We remember it fondly.</p>`);
+
+  const extras = [];
+  if (d.job) extras.push(`You worked as a <b>${esc(d.job.title)}</b>. The salary was real. So were the workplace fees.`);
+  if (d.loans_taken > 0) extras.push(`You took ${d.loans_taken} loan(s)${d.loans_owed > 0 ? ` and still owe <b>${money(d.loans_owed)}</b>` : ''}. The interest compounds. So does the regret.`);
+  if (d.crypto.length) extras.push(`You hold ${d.crypto.map(c => `${c.amount} ${esc(c.coin)}`).join(', ')}. A store of value, minus fees.`);
+  if (d.lottery_tickets > 0) extras.push(`You bought ${d.lottery_tickets} lottery ticket(s). The jackpot remains theoretical.`);
+  if (d.heists > 0) extras.push(`You were involved in ${d.heists} heist(s). This card is not admissible in court.`);
+  if (d.strikes > 0) extras.push(`You collected <b>${d.strikes} strike(s)</b>. Kevin knows what you did.`);
+  if (d.inventory_count > 0) extras.push(`You own ${d.inventory_count} item(s) from our shop. Cherish them. Resale is not supported.`);
+  if (extras.length) add(`
+    <div class="kicker">Also on your record</div>
+    <h2>The footnotes</h2>
+    <ul>${extras.map(e => `<li>${e}</li>`).join('')}</ul>`);
+
+  add(`
+    <div class="kicker">Southbag Wrapped · 2026</div>
+    <h2>Same time next year.</h2>
+    <p>Your 2027 statement is already accruing. Daily account maintenance fees apply whether
+    you look at this page or not.</p>
+    <div class="big" style="font-size:28px">Kevin is watching.</div>
+    <p><a class="btn" href="/auth/logout" style="font-size:14px">Sign out</a></p>`);
+
+  return cards;
+}
+
+function showWrapped(d) {
+  const cards = buildCards(d);
+  let index = 0;
+  app.innerHTML = `
+    <div class="progress" id="progress"></div>
+    ${cards.map((html, i) => `<div class="card" data-i="${i}">${html}</div>`).join('')}
+    <div class="nav">
+      <button id="prev">← Previous</button>
+      <button id="next">Next →</button>
+    </div>`;
+  const render = () => {
+    document.querySelectorAll('.card').forEach(c => c.classList.toggle('active', +c.dataset.i === index));
+    document.getElementById('progress').textContent = `Card ${index + 1} of ${cards.length} · viewing is mandatory`;
+    document.getElementById('prev').disabled = index === 0;
+    document.getElementById('next').textContent = index === cards.length - 1 ? 'Again' : 'Next →';
+  };
+  document.getElementById('prev').onclick = () => { if (index > 0) index--; render(); };
+  document.getElementById('next').onclick = () => { index = (index + 1) % cards.length; render(); };
+  render();
+}
+
+(async () => {
+  const error = new URLSearchParams(location.search).get('login_error');
+  const me = await fetch('/api/me').then(r => r.ok ? r.json() : null).catch(() => null);
+  if (!me?.signed_in) return landing(error);
+  app.innerHTML = '<div class="notice"><h2>Compiling your year&hellip;</h2><p>Please hold. Holding is also charged.</p></div>';
+  const d = await fetch('/api/wrapped').then(r => r.ok ? r.json() : null).catch(() => null);
+  if (!d) return landing('summary_unavailable');
+  if (!d.has_account) return noAccount(me.user?.name || 'Valued Customer');
+  showWrapped(d);
+})();
+</script>
+</body>
+</html>
