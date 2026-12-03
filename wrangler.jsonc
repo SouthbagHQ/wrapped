@@ -23,5 +23,8 @@
       "database_id": "43a4e76a-b997-403a-ad4e-6bbabc008469"
     }
   ],
+  // The $5 viewing fee is charged through Banking's Billing entrypoint (service binding RPC,
+  // the same pattern Scrobbler uses) - Banking writes its own ledger; Wrapped never does.
+  "services": [{ "binding": "BANKING", "service": "southbag-online-banking", "entrypoint": "Billing" }],
   "observability": { "enabled": true }
 }

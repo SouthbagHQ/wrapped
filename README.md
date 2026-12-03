@@ -12,7 +12,15 @@ Live at https://wrapped.southbag.cc
   scrobbler.southbag.cc). Sessions are opaque random tokens, stored hashed.
 - Wrapped's sign-in state is four additive `wrapped_*` tables in the Banking D1
   database (the account is at the D1 limit). Stats are read-only SELECTs against the
-  Banking tables; Wrapped never moves money and never writes to Banking's own tables.
+  Banking tables; Wrapped never writes to Banking's own tables.
+- Viewing costs a $5.00 fee, charged once per Wrapped session through Banking's
+  `Billing` service-binding entrypoint (`charge`, idempotent per session) - Banking
+  writes its own ledger; Wrapped never moves money itself. Customers with no Banking
+  account are never charged (and never get an account opened for them): they get the
+  'nothing to wrap' page for free.
+- Signed-in users can download a portrait (9:16, 1080x1920) share card of their own
+  stats, rendered client-side on a canvas, with social share links. The public landing
+  page carries `og:`/`twitter:` meta with a branded, stat-free card (`public/og.png`).
 - Deploy: `wrangler deploy` (needs the Southbag Cloudflare token and account ID, both
   already in `wrangler.jsonc`).
 
